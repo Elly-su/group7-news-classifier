@@ -1,0 +1,14 @@
+# Normalise line endings so Windows and macOS members do not produce
+# whole-file diffs on every commit.
+* text=auto
+
+*.py   text diff=python
+*.md   text
+*.toml text
+*.txt  text
+
+# Treat notebooks and binary deliverables sensibly
+*.ipynb text
+*.docx  binary
+*.safetensors binary
+*.bin   binary

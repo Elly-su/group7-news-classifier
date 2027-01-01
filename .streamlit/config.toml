@@ -1,0 +1,12 @@
+# Keeps the application looking the same on every member's machine
+# and during the classroom demonstration.
+
+[theme]
+base = "light"
+primaryColor = "#1f4e79"
+
+[server]
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false

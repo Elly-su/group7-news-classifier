@@ -1,0 +1,15 @@
+# Group 7 - AG News text classification application
+# Runtime dependencies for the Streamlit application.
+#
+# Local install:              pip install -r requirements.txt
+# Training / evaluation too:  pip install -r requirements-dev.txt
+#
+# The index line below installs the CPU-only build of PyTorch. Keep it.
+# The default wheel bundles CUDA and is roughly 2.5 GB, which exceeds the
+# build limit on Streamlit Community Cloud. We serve on CPU either way.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+streamlit>=1.50
+torch>=2.0
+transformers>=4.40
+pandas>=2.0
