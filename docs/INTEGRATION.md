@@ -103,6 +103,26 @@ python tests/test_predictor.py
 
 ---
 
+## 4b. Also publish it to the Hugging Face Hub
+
+We are deploying the application to Streamlit Community Cloud, which builds from
+GitHub and therefore cannot see the `models/` folder. The deployed app downloads
+our model from the Hugging Face Hub instead, so the same zip also needs
+publishing there, once:
+
+```python
+from huggingface_hub import login
+login()  # token from huggingface.co/settings/tokens
+
+model.push_to_hub("your-username/distilbert-agnews")
+tokenizer.push_to_hub("your-username/distilbert-agnews")
+```
+
+Send Member 6 the resulting `username/repo-name`. Full instructions, including
+the Community Cloud settings, are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+---
+
 ## 5. Why the model is not in Git
 
 GitHub rejects files over 100 MB, and the weights are about 260 MB. `models/`

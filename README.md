@@ -23,6 +23,9 @@ streamlit run app/streamlit_app.py
 
 The application opens at `http://localhost:8501`.
 
+To re-run the dataset preparation, training or evaluation notebooks as well,
+install `requirements-dev.txt` instead.
+
 **It runs before the trained model exists.** With no model installed it falls
 back to a placeholder and says so clearly in the sidebar, so the interface can
 be built, tested and demonstrated while Member 4 finishes training. Drop the
@@ -76,12 +79,17 @@ group7-news-classifier/
 ├── notebooks/               Members 3, 4 and 5's work.
 ├── docs/
 │   ├── INTEGRATION.md       The contract between the model and the application.
+│   ├── DEPLOYMENT.md        Getting the app onto Streamlit Community Cloud.
+│   ├── PUSH_GUIDE.md        Pushing to GitHub and the branch workflow.
 │   ├── for_member4_save_cell.py   Ready-to-paste cell that saves the model.
 │   └── deliverables/        Members 1 and 2's written work.
 ├── tests/test_predictor.py  Contract tests, runnable without pytest.
 ├── data/                    Member 3's cleaned CSV files (not in Git).
-├── requirements.txt
-└── .streamlit/config.toml   Shared theme, so the demo looks the same everywhere.
+├── requirements.txt         Runtime only, with CPU-only PyTorch.
+├── requirements-dev.txt     Adds the training and evaluation libraries.
+└── .streamlit/
+    ├── config.toml          Shared theme, so the demo looks the same everywhere.
+    └── secrets.toml.example Template for HUB_MODEL_ID (real secrets not in Git).
 ```
 
 ---
@@ -105,15 +113,31 @@ predictions.
 
 | Backend | When it is used | Shown as |
 |---|---|---|
-| `finetuned` | `models/distilbert-agnews/` exists | Green — our model |
-| `baseline` | No local model, but internet is available | Orange — public stand-in |
+| `finetuned` | `models/distilbert-agnews/` exists — the local default | Green — our model |
+| `hub` | `HUB_MODEL_ID` is set — how the deployed app gets the model | Green — our model |
+| `baseline` | No model of ours available, but internet is | Orange — public stand-in |
 | `stub` | Nothing else available | Orange — keyword rule, interface testing only |
 
-Selection is automatic. To force one:
+Selection is automatic and tried in that order. To force one:
 
 ```bash
 MODEL_BACKEND=stub streamlit run app/streamlit_app.py
 ```
+
+The sidebar's **How this model was chosen** panel lists what was tried and why
+each option was skipped, which is the first place to look if the application is
+not serving the model you expected.
+
+---
+
+## Deployment
+
+The app is deployed to **Streamlit Community Cloud**. Because the 260 MB model
+cannot be committed to GitHub, the deployed app downloads it from the Hugging
+Face Hub instead, using the `hub` backend and a single `HUB_MODEL_ID` secret.
+
+Full instructions: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+Pushing the repo and working on branches: **[docs/PUSH_GUIDE.md](docs/PUSH_GUIDE.md)**.
 
 ---
 
@@ -162,7 +186,7 @@ immediately rather than during the demonstration.
 | 3 | Dataset preparation | `notebooks/member3_dataset_preparation.ipynb` |
 | 4 | Model development | `models/distilbert-agnews/` |
 | 5 | Testing and evaluation | `notebooks/member4_5_training_and_evaluation.ipynb` |
-| 6 | Application and integration | `app/`, `tests/`, `docs/INTEGRATION.md` |
+| 6 | Application and integration | `app/`, `tests/`, `docs/deliverables/member6_application_integration.docx` |
 
 ---
 
