@@ -80,11 +80,7 @@ class ModelNotAvailable(RuntimeError):
 # ---------------------------------------------------------------------------
 
 def _clean(text: str) -> str:
-    """Apply the same whitespace tidy-up Member 3 applied to the training data.
-
-    Serving text must be prepared the way training text was prepared, or the
-    model sees something slightly different from what it learned on.
-    """
+    """Collapse repeated whitespace, as Member 3's cleaning function does."""
     return re.sub(r"\s+", " ", str(text)).strip()
 
 
@@ -108,6 +104,8 @@ class FineTunedPredictor:
     """
 
     name = "finetuned"
+    label_warning = ""
+    batch_size = 32  # keeps memory use low on the free hosting tier
 
     def __init__(self, model_dir: Path = MODEL_DIR):
         # Imported here rather than at the top of the file so that the stub
@@ -125,29 +123,40 @@ class FineTunedPredictor:
         self.model = AutoModelForSequenceClassification.from_pretrained(self.model_dir)
         self.model.eval()
 
-        # Read the category names out of the model itself rather than trusting
-        # our own list. If Member 4 saved them in a different order, this is
-        # where we find out instead of silently mislabelling every prediction.
+        self._read_labels()
+
+    def _read_labels(self) -> None:
+        """Take the category names from the model and check they are ours.
+
+        The order comes from the model itself, because that is the order its
+        scores are in. Unknown names are rejected rather than displayed.
+        """
         id2label = getattr(self.model.config, "id2label", None) or {}
-        self.labels = [id2label[i] for i in sorted(id2label)] if id2label else list(LABELS)
+        self.labels = [id2label[i] for i in sorted(id2label)]
 
-        if len(self.labels) != len(LABELS):
-            raise ModelNotAvailable(
-                f"Model predicts {len(self.labels)} categories, expected {len(LABELS)}"
-            )
-
-        # A model saved without id2label reports LABEL_0, LABEL_1 and so on.
-        # Fall back to our own names in that case, and say so.
-        self.label_warning = ""
-        if all(label.upper().startswith("LABEL_") for label in self.labels):
+        # A model saved without names reports LABEL_0, LABEL_1 and so on.
+        if len(self.labels) == len(LABELS) and all(
+            label.upper().startswith("LABEL_") for label in self.labels
+        ):
             self.labels = list(LABELS)
             self.label_warning = (
                 "The model was saved without category names, so the standard "
                 "AG News order (World, Sports, Business, Sci/Tech) is assumed."
             )
 
+        if set(self.labels) != set(LABELS) or len(self.labels) != len(LABELS):
+            raise ModelNotAvailable(
+                f"Model categories are {self.labels}, expected {LABELS}"
+            )
+
     def predict_batch(self, texts: Iterable[str]) -> list[Prediction]:
         cleaned = [_clean(t) for t in texts]
+        results: list[Prediction] = []
+        for start in range(0, len(cleaned), self.batch_size):
+            results.extend(self._predict_chunk(cleaned[start:start + self.batch_size]))
+        return results
+
+    def _predict_chunk(self, cleaned: list[str]) -> list[Prediction]:
         started = time.perf_counter()
 
         encoded = self.tokenizer(
@@ -232,12 +241,7 @@ class _RemotePredictor(FineTunedPredictor):
             raise ModelNotAvailable(f"Could not download {model_name}: {error}") from error
 
         self.model.eval()
-        id2label = getattr(self.model.config, "id2label", None) or {}
-        self.labels = [id2label[i] for i in sorted(id2label)] if id2label else list(LABELS)
-        if len(self.labels) != len(LABELS):
-            raise ModelNotAvailable(
-                f"{model_name} predicts {len(self.labels)} categories, expected {len(LABELS)}"
-            )
+        self._read_labels()
 
 
 class HubPredictor(_RemotePredictor):

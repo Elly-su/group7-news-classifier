@@ -35,9 +35,11 @@ Hugging Face Hub ─────────────────────
 Someone in the group needs a free account at huggingface.co. Then, in the
 training notebook or locally:
 
-```python
+```bash
 pip install huggingface_hub
+```
 
+```python
 from huggingface_hub import login
 login()  # paste an access token from huggingface.co/settings/tokens
 

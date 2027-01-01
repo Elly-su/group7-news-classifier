@@ -105,9 +105,9 @@ preparation         DistilBERT            metrics            (this repo)
 ```
 
 The whole handover is one folder. The application reads the category names out
-of that folder's `config.json` rather than trusting its own list, so a mismatch
-in label order surfaces as an error on startup instead of as silently wrong
-predictions.
+of that folder's `config.json` rather than trusting its own list, so a
+different label order is handled correctly, and a model with unexpected category
+names is rejected and explained in the sidebar.
 
 ### The three backends
 
@@ -132,7 +132,7 @@ not serving the model you expected.
 
 ## Deployment
 
-The app is deployed to **Streamlit Community Cloud**. Because the 260 MB model
+The app is set up for **Streamlit Community Cloud** (not deployed yet). Because the 260 MB model
 cannot be committed to GitHub, the deployed app downloads it from the Hugging
 Face Hub instead, using the `hub` backend and a single `HUB_MODEL_ID` secret.
 
@@ -144,7 +144,8 @@ Pushing the repo and working on branches: **[docs/PUSH_GUIDE.md](docs/PUSH_GUIDE
 ## Testing
 
 ```bash
-python tests/test_predictor.py     # no extra libraries needed
+python tests/test_predictor.py     # prediction layer
+python tests/test_app.py           # drives the interface itself
 pytest tests/                      # if pytest is installed
 ```
 

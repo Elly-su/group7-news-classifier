@@ -222,7 +222,8 @@ def tab_batch(predictor) -> None:
         if uploaded is not None:
             frame = pd.read_csv(StringIO(uploaded.getvalue().decode("utf-8")))
             column = st.selectbox("Which column holds the article text?", list(frame.columns))
-            limit = st.slider("How many rows to classify", 5, min(500, len(frame)), 25)
+            most = min(500, len(frame))
+            limit = st.slider("How many rows to classify", 1, most, min(25, most)) if most > 1 else most
             texts = frame[column].astype(str).head(limit).tolist()
 
     if not texts:
@@ -293,7 +294,7 @@ def tab_about(predictor) -> None:
 
     st.markdown("**How a prediction is made**")
     st.markdown(
-        "1. The article text is tidied the same way the training data was tidied.\n"
+        "1. Extra whitespace is removed from the article text.\n"
         "2. The tokenizer splits it into word pieces and truncates to 128 tokens.\n"
         "3. DistilBERT's encoder layers build a representation of the article.\n"
         "4. A classification head turns the `[CLS]` output into four scores.\n"
