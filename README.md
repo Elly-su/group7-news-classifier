@@ -26,18 +26,35 @@ The application opens at `http://localhost:8501`.
 To re-run the dataset preparation, training or evaluation notebooks as well,
 install `requirements-dev.txt` instead.
 
-**It runs before the trained model exists.** With no model installed it falls
-back to a placeholder and says so clearly in the sidebar, so the interface can
-be built, tested and demonstrated while Member 4 finishes training. Drop the
-model into `models/distilbert-agnews/` and the application switches over on its
-own, with no code change.
+**It also runs without the trained model.** With no model installed it falls
+back to a placeholder and says so clearly in the sidebar. Add the model, or set
+`HUB_MODEL_ID`, and it switches over with no code change.
+
+---
+
+## Results
+
+Member 4's model scored **94.50% accuracy** on all 7,600 AG News test articles
+(macro F1 0.9451).
+
+| Category | Precision | Recall | F1-score |
+|---|---|---|---|
+| World | 0.9671 | 0.9442 | 0.9555 |
+| Sports | 0.9858 | 0.9895 | 0.9877 |
+| Business | 0.9220 | 0.9079 | 0.9149 |
+| Sci/Tech | 0.9065 | 0.9384 | 0.9222 |
+
+It was fine-tuned for 2 epochs on 108,000 articles, with 12,000 more held out
+for validation. An earlier model trained on 8,000 articles scored 91.24%; that
+figure and its charts, in `member4_5_training_and_evaluation.ipynb`, do not
+describe the model used here.
 
 ---
 
 ## Installing the trained model
 
 ```bash
-unzip distilbert-agnews.zip -d models/distilbert-agnews
+unzip ag_news_model.zip -d models/distilbert-agnews
 ```
 
 Restart the application. The sidebar changes from an orange placeholder notice
@@ -109,7 +126,7 @@ of that folder's `config.json` rather than trusting its own list, so a
 different label order is handled correctly, and a model with unexpected category
 names is rejected and explained in the sidebar.
 
-### The three backends
+### The four backends
 
 | Backend | When it is used | Shown as |
 |---|---|---|
@@ -165,11 +182,8 @@ immediately rather than during the demonstration.
 
 - The model reads only the first 128 tokens of an article, matching how it was
   trained. Long articles are judged on their opening.
-- Business and Sci/Tech are the hardest pair to separate — technology company
-  stories genuinely fit both. This is the main source of confusion in the
-  evaluation.
-- The model was fine-tuned on 8,000 of the 120,000 available training
-  articles to keep training time manageable.
+- Business and Sci/Tech have the lowest F1-scores (0.9149 and 0.9222).
+  Technology company stories can fit both.
 - AG News is from 2004, so the model has never seen more recent vocabulary.
 - Every article is forced into one of four categories. There is no
   "none of these" option, so sport-adjacent business stories and similar
@@ -185,7 +199,7 @@ immediately rather than during the demonstration.
 | 1 | Transformer architecture | `docs/deliverables/member1_transformer_architecture.docx` |
 | 2 | Attention mechanisms | `docs/deliverables/member2_attention_mechanisms.docx` |
 | 3 | Dataset preparation | `notebooks/member3_dataset_preparation.ipynb` |
-| 4 | Model development | `models/distilbert-agnews/` |
+| 4 | Model development | `notebooks/member4_model_development.ipynb` |
 | 5 | Testing and evaluation | `notebooks/member4_5_training_and_evaluation.ipynb` |
 | 6 | Application and integration | `app/`, `tests/`, `docs/deliverables/member6_application_integration.docx` |
 

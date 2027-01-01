@@ -9,7 +9,7 @@ rejects files over 100 MB. Everything in this folder except this file and
 ## Installing the model
 
 ```bash
-unzip distilbert-agnews.zip -d models/distilbert-agnews
+unzip ag_news_model.zip -d models/distilbert-agnews
 ```
 
 The folder must contain at least `config.json` and `model.safetensors`.
