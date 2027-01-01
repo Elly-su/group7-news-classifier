@@ -6,12 +6,16 @@ The application takes a news article and predicts whether it belongs to
 **World**, **Sports**, **Business** or **Sci/Tech**, using DistilBERT fine-tuned
 on the AG News dataset.
 
+**[Open the live app](LIVE_LINK)** | **[View the model on Hugging Face](https://huggingface.co/stone404x7/distilbert-agnews)**
+
+The app sleeps when nobody is using it, so the first load can take a few minutes.
+
 ---
 
 ## Quick start
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Elly-su/group7-news-classifier.git
 cd group7-news-classifier
 
 python -m venv .venv
@@ -27,8 +31,13 @@ To re-run the dataset preparation, training or evaluation notebooks as well,
 install `requirements-dev.txt` instead.
 
 **It also runs without the trained model.** With no model installed it falls
-back to a placeholder and says so clearly in the sidebar. Add the model, or set
-`HUB_MODEL_ID`, and it switches over with no code change.
+back to a placeholder and says so clearly in the sidebar. To use our
+model instead, set `HUB_MODEL_ID` before starting the app:
+
+```bash
+export HUB_MODEL_ID="stone404x7/distilbert-agnews"
+# Windows PowerShell: $env:HUB_MODEL_ID="stone404x7/distilbert-agnews"
+```
 
 ---
 
@@ -51,7 +60,9 @@ describe the model used here.
 
 ---
 
-## Installing the trained model
+## Using a local copy of the model
+
+If you have Member 4's zip, the app can also run without downloading the model:
 
 ```bash
 unzip ag_news_model.zip -d models/distilbert-agnews
@@ -90,7 +101,7 @@ Other behaviour worth knowing:
 group7-news-classifier/
 ├── app/
 │   ├── streamlit_app.py     The interface. Knows nothing about transformers.
-│   ├── predictor.py         Model loading and prediction. Three backends.
+│   ├── predictor.py         Model loading and prediction. Four backends.
 │   └── config.py            Paths, category names, token limit, thresholds.
 ├── models/                  The trained model goes here (not in Git).
 ├── notebooks/               Members 3, 4 and 5's work.
@@ -99,8 +110,8 @@ group7-news-classifier/
 │   ├── DEPLOYMENT.md        Getting the app onto Streamlit Community Cloud.
 │   ├── PUSH_GUIDE.md        Pushing to GitHub and the branch workflow.
 │   ├── for_member4_save_cell.py   Ready-to-paste cell that saves the model.
-│   └── deliverables/        Members 1 and 2's written work.
-├── tests/test_predictor.py  Contract tests, runnable without pytest.
+│   └── deliverables/        Members 1, 2 and 6's written work.
+├── tests/                   Prediction and interface tests.
 ├── data/                    Member 3's cleaned CSV files (not in Git).
 ├── requirements.txt         Runtime only, with CPU-only PyTorch.
 ├── requirements-dev.txt     Adds the training and evaluation libraries.
@@ -149,9 +160,9 @@ not serving the model you expected.
 
 ## Deployment
 
-The app is set up for **Streamlit Community Cloud** (not deployed yet). Because the 260 MB model
-cannot be committed to GitHub, the deployed app downloads it from the Hugging
-Face Hub instead, using the `hub` backend and a single `HUB_MODEL_ID` secret.
+The app is live on **[Streamlit Community Cloud](LIVE_LINK)**. Because the 260 MB
+model cannot be committed to GitHub, the deployed app downloads it from the
+[Hugging Face Hub](https://huggingface.co/stone404x7/distilbert-agnews) instead, using the `hub` backend and a single `HUB_MODEL_ID` secret.
 
 Full instructions: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 Pushing the repo and working on branches: **[docs/PUSH_GUIDE.md](docs/PUSH_GUIDE.md)**.
