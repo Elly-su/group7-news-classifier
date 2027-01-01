@@ -6,7 +6,7 @@ The application takes a news article and predicts whether it belongs to
 **World**, **Sports**, **Business** or **Sci/Tech**, using DistilBERT fine-tuned
 on the AG News dataset.
 
-**[Open the live app](LIVE_LINK)** | **[View the model on Hugging Face](https://huggingface.co/stone404x7/distilbert-agnews)**
+**[Open the live app](https://group7-news-classifier-av7cn2pkiy8dc9wezjsflj.streamlit.app/)** | **[View the model on Hugging Face](https://huggingface.co/stone404x7/distilbert-agnews)**
 
 The app sleeps when nobody is using it, so the first load can take a few minutes.
 
