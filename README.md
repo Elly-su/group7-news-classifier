@@ -25,7 +25,7 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The application opens at `http://localhost:8501`.
+The application opens at `https://group7-news-classifier-av7cn2pkiy8dc9wezjsflj.streamlit.app/`.
 
 To re-run the dataset preparation, training or evaluation notebooks as well,
 install `requirements-dev.txt` instead.
